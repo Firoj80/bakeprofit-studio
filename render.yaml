@@ -1,0 +1,6 @@
+services:
+  - type: web
+    name: bakeprofit-studio
+    runtime: static
+    buildCommand: ""
+    staticPublishPath: .

@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bakery Profit Demo — Try the sample bakery</title>
+  <link rel="icon" href="sample-bakery-logo.svg" type="image/svg+xml" />
+  <style>
+    :root {
+      --bg: #f4efe8;
+      --paper: #fffdf9;
+      --ink: #2a211b;
+      --muted: #6f6258;
+      --line: #e6d9cc;
+      --accent: #b85c38;
+      --accent-dark: #8d4326;
+      --good: #2f6b4f;
+      --warn: #9a5b12;
+      --bad: #9b2f2f;
+      --chip: #f3e6d8;
+      --shadow: 0 10px 30px rgba(70, 42, 24, 0.08);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at top right, #f3d2b8 0, transparent 28%),
+        radial-gradient(circle at left 20%, #f7e7c8 0, transparent 24%),
+        var(--bg);
+      color: var(--ink);
+      min-height: 100vh;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: grid; grid-template-columns: 240px 1fr; min-height: 100vh; }
+    .side {
+      background: linear-gradient(180deg, #3a271e 0%, #241912 100%);
+      color: #f7efe6;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      box-shadow: 8px 0 30px rgba(42, 29, 22, 0.12);
+    }
+    .brand { padding: 0 8px 8px; display: flex; gap: 10px; align-items: center; }
+    .brand-logo {
+      width: 52px; height: 52px; border-radius: 16px; object-fit: contain;
+      background: #fff8f1; flex: 0 0 auto; box-shadow: 0 8px 18px rgba(0,0,0,0.18);
+    }
+    .brand h1 { margin: 0; font-size: 20px; letter-spacing: -0.03em; }
+    .brand p { margin: 6px 0 0; color: #d7c4b4; font-size: 13px; line-height: 1.4; }
+    .nav { display: flex; flex-direction: column; gap: 6px; }
+    .nav button {
+      text-align: left;
+      border: 0;
+      background: transparent;
+      color: #f7efe6;
+      padding: 11px 12px;
+      border-radius: 12px;
+    }
+    .nav button.active, .nav button:hover { background: rgba(255,255,255,0.1); }
+    .side .help {
+      margin-top: auto;
+      background: rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 13px;
+      color: #e8d8c8;
+      line-height: 1.45;
+    }
+    .main { padding: 28px; }
+    .top {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 22px;
+    }
+    .top h2 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.03em; }
+    .top p { margin: 0; color: var(--muted); max-width: 640px; line-height: 1.5; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .grid { display: grid; gap: 16px; }
+    .grid.two { grid-template-columns: 1.2fr 0.8fr; }
+    .grid.three { grid-template-columns: repeat(3, 1fr); }
+    .grid.four { grid-template-columns: repeat(4, 1fr); }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card h3 { margin: 0 0 12px; font-size: 18px; }
+    .muted { color: var(--muted); }
+    .stat { font-size: 30px; font-weight: 800; letter-spacing: -0.04em; color: #8d4326; }
+    .stat small { display: block; font-size: 13px; font-weight: 500; color: var(--muted); margin-top: 4px; }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 0 0 6px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 12px;
+      padding: 10px 12px;
+      color: var(--ink);
+    }
+    textarea { min-height: 80px; resize: vertical; }
+    .fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .fields.three { grid-template-columns: 1fr 1fr 1fr; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: var(--accent);
+      color: white;
+      font-weight: 600;
+    }
+    .btn:hover { background: var(--accent-dark); }
+    .btn.secondary { background: var(--chip); color: var(--ink); }
+    .btn.ghost { background: transparent; color: var(--accent-dark); }
+    .btn.danger { background: #f3d6d6; color: var(--bad); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: var(--chip);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .pill.good { background: #dceadf; color: var(--good); }
+    .pill.warn { background: #f6e4c8; color: var(--warn); }
+    .pill.bad { background: #f3d6d6; color: var(--bad); }
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+    .step { padding: 16px; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+    .step b { display: block; margin-bottom: 6px; }
+    .empty { padding: 24px; text-align: center; color: var(--muted); }
+    .result {
+      background: #2c221c;
+      color: #fff8f1;
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .result .big { font-size: 36px; font-weight: 750; letter-spacing: -0.04em; }
+    .break { display: grid; gap: 8px; margin-top: 12px; }
+    .break div { display: flex; justify-content: space-between; gap: 12px; color: #f0e2d4; }
+    .notice { padding: 12px 14px; border-radius: 12px; background: #f6e4c8; color: #6d430c; margin-top: 12px; }
+    .notice.good { background: #dceadf; color: #21563c; }
+    .notice.bad { background: #f3d6d6; color: #7a2424; }
+    .hidden { display: none !important; }
+    .demo-bar {
+      position: sticky; top: 0; z-index: 30;
+      display: flex; justify-content: space-between; gap: 12px; align-items: center;
+      padding: 10px 16px; background: #8d4326; color: #fff8f1; font-size: 14px;
+    }
+    .demo-bar a {
+      background: #fff8f1; color: #8d4326; text-decoration: none;
+      font-weight: 700; border-radius: 999px; padding: 8px 12px; white-space: nowrap;
+    }
+    @media (max-width: 980px) {
+      .demo-bar { flex-direction: column; align-items: stretch; text-align: center; }
+    }
+    .mobile-nav { display: none; }
+    .print-sheet { display: none; }
+    .logo-preview {
+      width: 88px; height: 88px; border-radius: 16px; object-fit: contain;
+      background: #fff; border: 1px solid var(--line);
+    }
+    .overlay {
+      position: fixed; inset: 0; background: rgba(42, 33, 27, 0.45);
+      display: flex; align-items: flex-start; justify-content: center;
+      padding: 24px 16px; overflow: auto; z-index: 20;
+    }
+    .doc-panel {
+      width: min(760px, 100%);
+      background: var(--paper);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .invoice, .shop-print {
+      background: #fffdf9;
+      border: 1px solid #e4d3c2;
+      border-radius: 18px;
+      overflow: hidden;
+      color: #2a211b;
+    }
+    .print-banner {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: center;
+      padding: 22px 24px;
+      background: #2c221c;
+      color: #fff8f1;
+    }
+    .print-brand { display: flex; gap: 14px; align-items: center; }
+    .print-brand img {
+      width: 68px; height: 68px; object-fit: contain;
+      background: #fff; border-radius: 14px; padding: 4px;
+    }
+    .print-brand h1 { margin: 0 0 4px; font-size: 26px; letter-spacing: -0.03em; }
+    .print-brand p, .print-kicker { margin: 0; color: #e8d3c2; line-height: 1.45; font-size: 13px; }
+    .print-badge {
+      text-align: right;
+      min-width: 120px;
+    }
+    .print-badge b {
+      display: inline-block;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #b85c38;
+      color: white;
+      letter-spacing: 0.08em;
+      font-size: 12px;
+    }
+    .print-badge div { margin-top: 8px; color: #f0e2d4; font-size: 13px; }
+    .print-body { padding: 22px 24px 24px; }
+    .print-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }
+    .print-box {
+      background: #f7efe6;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .print-box span { display: block; color: #6f6258; font-size: 12px; margin-bottom: 6px; }
+    .print-box b { display: block; font-size: 16px; }
+    .invoice table, .shop-print table { margin-top: 4px; }
+    .invoice th, .shop-print th { background: #f3e6d8; }
+    .invoice td:last-child, .invoice th:last-child { text-align: right; }
+    .pay-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 18px; }
+    .pay-card {
+      border-radius: 14px;
+      padding: 14px;
+      background: #f7efe6;
+    }
+    .pay-card span { display: block; color: #6f6258; font-size: 12px; margin-bottom: 6px; }
+    .pay-card b { font-size: 20px; }
+    .pay-card.due { background: #2c221c; color: #fff8f1; }
+    .pay-card.due span { color: #e8d3c2; }
+    .print-foot {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid #e6d9cc;
+      color: #6f6258;
+      line-height: 1.5;
+    }
+    .shop-item td:first-child { width: 36px; }
+    .tick {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid #b85c38;
+      border-radius: 4px;
+    }
+    .shop-need { font-weight: 700; }
+    .share-note { margin-top: 12px; color: var(--muted); font-size: 13px; line-height: 1.45; }
+    @media (max-width: 980px) {
+      .app { grid-template-columns: 1fr; }
+      .side { display: none; }
+      .main { padding: 18px 16px 128px; }
+      .grid.two, .grid.three, .grid.four, .steps, .fields, .fields.three, .print-cols, .pay-row { grid-template-columns: 1fr; }
+      .mobile-nav {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        background: #2c221c;
+        padding: 8px;
+        gap: 4px;
+      }
+      .mobile-nav button {
+        border: 0;
+        background: transparent;
+        color: #f7efe6;
+        font-size: 11px;
+        padding: 8px 4px;
+        border-radius: 10px;
+      }
+      .mobile-nav button.active { background: rgba(255,255,255,0.12); }
+    }
+    @media print {
+      * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: white; }
+      .app, .mobile-nav, .no-print, .demo-bar { display: none !important; }
+      .overlay { display: none !important; }
+      .print-sheet { display: block !important; padding: 0; }
+      .print-sheet .invoice, .print-sheet .shop-print { border: 0; border-radius: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="demo-bar no-print">
+    <span>Demo bakery. Try pricing, quotes, and orders. Buy the full app to keep your own bakery.</span>
+    <a href="../index.html#price">Buy Bakery Profit, $10</a>
+  </div>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <img id="brandLogo" class="brand-logo hidden" alt="" />
+        <div>
+          <h1 id="brandName">Bakery Profit</h1>
+          <p>Price every bake, send a clear quote, and keep orders in one place.</p>
+        </div>
+      </div>
+      <nav class="nav" id="sideNav"></nav>
+      <div class="help">Works offline. Your numbers stay on this computer. Use Settings to add your bakery name and currency.</div>
+    </aside>
+    <main class="main">
+      <section id="view-home"></section>
+      <section id="view-price" class="hidden"></section>
+      <section id="view-pantry" class="hidden"></section>
+      <section id="view-recipes" class="hidden"></section>
+      <section id="view-orders" class="hidden"></section>
+      <section id="view-shop" class="hidden"></section>
+      <section id="view-invoices" class="hidden"></section>
+      <section id="view-settings" class="hidden"></section>
+    </main>
+  </div>
+  <nav class="mobile-nav" id="mobileNav"></nav>
+  <div class="print-sheet" id="printSheet"></div>
+  <div class="overlay hidden" id="docOverlay">
+    <div class="doc-panel">
+      <div id="docPreview"></div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn" id="docPrint">Print / PDF</button>
+        <button class="btn secondary" id="docDownload">Download</button>
+        <button class="btn secondary" id="docWhatsApp">Share on WhatsApp</button>
+        <button class="btn secondary" id="docFacebook">Share on Facebook</button>
+        <button class="btn secondary" id="docCopy">Copy text</button>
+        <button class="btn ghost" id="docClose">Close</button>
+      </div>
+      <p class="share-note">WhatsApp opens with the invoice text. Facebook copies the invoice and opens Facebook so you can paste it. Download saves a file you can attach or send.</p>
+    </div>
+  </div>
+
+  <script>
+    const STORE = "bakeryProfitDemo.v1";
+    const DEMO = true;
+    const DEMO_LIMITS = { ingredients: 12, recipes: 5, orders: 8 };
+    function demoBlocked(kind) {
+      const max = DEMO_LIMITS[kind];
+      if (state[kind].length >= max) {
+        alert("The demo keeps a small sample bakery. Buy Bakery Profit to save your full pantry, recipes, and orders.");
+        return true;
+      }
+      return false;
+    }
+    const UNITS = ["g","kg","oz","lb","ml","l","cup","tbsp","tsp","fl oz","each","dozen"];
+    const WEIGHT = { g:1, kg:1000, oz:28.3495, lb:453.592 };
+    const VOLUME = { ml:1, l:1000, cup:236.588, tbsp:14.7868, tsp:4.92892, "fl oz":29.5735 };
+    const COUNT = { each:1, dozen:12 };
+    const CUP_GRAMS = {
+      flour:120, sugar:200, "brown sugar":220, butter:227, cocoa:85, "powdered sugar":120,
+      oats:90, "chocolate chips":170, milk:240, oil:218, water:237, honey:340, "cream cheese":232, default:140
+    };
+
+    const NAV = [
+      ["home","Home"],
+      ["price","Price a bake"],
+      ["pantry","Pantry"],
+      ["recipes","Recipes"],
+      ["orders","Orders"],
+      ["shop","Shopping"],
+      ["invoices","Invoices"],
+      ["settings","Settings"]
+    ];
+
+    const $ = (id) => document.getElementById(id);
+    const uid = () => Math.random().toString(36).slice(2, 10);
+    const money = (n) => {
+      const cur = state.settings.currency || "USD";
+      try { return new Intl.NumberFormat(undefined, { style:"currency", currency: cur }).format(n || 0); }
+      catch { return (n || 0).toFixed(2); }
+    };
+    const num = (v) => {
+      const n = parseFloat(v);
+      return Number.isFinite(n) ? n : 0;
+    };
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+
+    function sampleState() {
+      const flour = uid(), sugar = uid(), butter = uid(), eggs = uid(), vanilla = uid(), chips = uid(), milk = uid(), cocoa = uid(), powder = uid();
+      const cookies = uid(), cupcakes = uid(), cake = uid();
+      return {
+        settings: {
+          appName: "Sample Home Bakery",
+          bakeryName: "Sample Home Bakery",
+          logo: "sample-bakery-logo.svg",
+          ownerName: "Alex Baker",
+          phone: "555-0148",
+          whatsapp: "5550148",
+          email: "hello@samplebakery.com",
+          address: "12 Maple Street",
+          website: "",
+          instagram: "@samplebakery",
+          facebook: "",
+          currency: "USD",
+          hourlyRate: 18,
+          overheadPerHour: 3,
+          targetMargin: 40,
+          wastePercent: 5,
+          feePercent: 3,
+          depositPercent: 50,
+          monthlyBills: 250,
+          cottageCap: 0,
+          nextInvoiceNumber: 1001,
+          onboarded: true
+        },
+        ingredients: [
+          { id: flour, name: "Flour", packQty: 5, packUnit: "lb", packPrice: 4.5, gramsPerCup: 120 },
+          { id: sugar, name: "Sugar", packQty: 4, packUnit: "lb", packPrice: 3.8, gramsPerCup: 200 },
+          { id: butter, name: "Butter", packQty: 1, packUnit: "lb", packPrice: 4.2, gramsPerCup: 227 },
+          { id: eggs, name: "Eggs", packQty: 12, packUnit: "each", packPrice: 3.6, gramsPerCup: 50 },
+          { id: vanilla, name: "Vanilla", packQty: 4, packUnit: "fl oz", packPrice: 7.5, gramsPerCup: 208 },
+          { id: chips, name: "Chocolate chips", packQty: 12, packUnit: "oz", packPrice: 3.9, gramsPerCup: 170 },
+          { id: milk, name: "Milk", packQty: 1, packUnit: "l", packPrice: 1.4, gramsPerCup: 240 },
+          { id: cocoa, name: "Cocoa", packQty: 8, packUnit: "oz", packPrice: 4.8, gramsPerCup: 85 },
+          { id: powder, name: "Baking powder", packQty: 8, packUnit: "oz", packPrice: 2.5, gramsPerCup: 192 }
+        ],
+        recipes: [
+          {
+            id: cookies, name: "Chocolate chip cookies", yieldQty: 24, yieldUnit: "cookies",
+            laborHours: 1.2, packagingCost: 1.5, servings: 24,
+            items: [
+              { ingredientId: flour, qty: 2.25, unit: "cup" },
+              { ingredientId: sugar, qty: 0.75, unit: "cup" },
+              { ingredientId: butter, qty: 1, unit: "cup" },
+              { ingredientId: eggs, qty: 2, unit: "each" },
+              { ingredientId: vanilla, qty: 2, unit: "tsp" },
+              { ingredientId: chips, qty: 2, unit: "cup" }
+            ]
+          },
+          {
+            id: cupcakes, name: "Vanilla cupcakes", yieldQty: 12, yieldUnit: "cupcakes",
+            laborHours: 1.5, packagingCost: 2.4, servings: 12,
+            items: [
+              { ingredientId: flour, qty: 1.5, unit: "cup" },
+              { ingredientId: sugar, qty: 1, unit: "cup" },
+              { ingredientId: butter, qty: 0.5, unit: "cup" },
+              { ingredientId: eggs, qty: 2, unit: "each" },
+              { ingredientId: milk, qty: 0.5, unit: "cup" },
+              { ingredientId: powder, qty: 1.5, unit: "tsp" }
+            ]
+          },
+          {
+            id: cake, name: "8-inch chocolate cake", yieldQty: 1, yieldUnit: "cake",
+            laborHours: 3.5, packagingCost: 4.5, servings: 12,
+            items: [
+              { ingredientId: flour, qty: 2, unit: "cup" },
+              { ingredientId: sugar, qty: 1.75, unit: "cup" },
+              { ingredientId: butter, qty: 0.75, unit: "cup" },
+              { ingredientId: eggs, qty: 3, unit: "each" },
+              { ingredientId: cocoa, qty: 0.75, unit: "cup" },
+              { ingredientId: milk, qty: 1, unit: "cup" }
+            ]
+          }
+        ],
+        orders: [
+          { id: uid(), customer: "Maya R.", customerPhone: "555-0199", customerEmail: "maya@example.com", recipeId: cake, qty: 1, dueDate: nextDate(2), price: 148, deposit: 74, status: "baking", notes: "Birthday, chocolate buttercream", allergy: "None" },
+          { id: uid(), customer: "Chris P.", customerPhone: "555-0177", customerEmail: "chris@example.com", recipeId: cookies, qty: 2, dueDate: nextDate(4), price: 124, deposit: 62, status: "quoted", notes: "Two dozen cookies", allergy: "Nuts" }
+        ],
+        invoices: [],
+        ui: { view: "home", priceRecipeId: cake, priceQty: 1, currentPrice: "", deliveryCost: 0, editingRecipeId: null, editingIngredientId: null, editingOrderId: null, openDocId: null }
+      };
+    }
+
+    function nextDate(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d.toISOString().slice(0, 10);
+    }
+
+    function blankState() {
+      const s = sampleState();
+      s.settings.appName = state?.settings?.appName || "My Home Bakery";
+      s.settings.bakeryName = state?.settings?.bakeryName || "My Home Bakery";
+      s.settings.logo = state?.settings?.logo && state.settings.logo !== "sample-bakery-logo.svg" ? state.settings.logo : "";
+      s.settings.ownerName = state?.settings?.ownerName || "";
+      s.settings.phone = state?.settings?.phone || "";
+      s.settings.whatsapp = state?.settings?.whatsapp || "";
+      s.settings.email = state?.settings?.email || "";
+      s.settings.address = state?.settings?.address || "";
+      s.settings.website = state?.settings?.website || "";
+      s.settings.instagram = state?.settings?.instagram || "";
+      s.settings.facebook = state?.settings?.facebook || "";
+      s.settings.nextInvoiceNumber = state?.settings?.nextInvoiceNumber || 1001;
+      s.settings.onboarded = true;
+      s.invoices = [];
+      s.ingredients = [];
+      s.recipes = [];
+      s.orders = [];
+      s.ui.priceRecipeId = "";
+      return s;
+    }
+
+    let state = load();
+
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORE);
+        if (!raw) return sampleState();
+        const parsed = JSON.parse(raw);
+        return normalizeState(parsed);
+      } catch {
+        return sampleState();
+      }
+    }
+    function save() {
+      const copy = { ...state };
+      delete copy._draftRecipe;
+      localStorage.setItem(STORE, JSON.stringify(copy));
+    }
+    function normalizeState(parsed) {
+      const base = sampleState();
+      const incoming = parsed.settings || {};
+      parsed.settings = { ...base.settings, ...incoming };
+      if (!incoming.appName) parsed.settings.appName = incoming.bakeryName || parsed.settings.bakeryName || "Bakery Profit";
+      if (!parsed.settings.logo && (parsed.settings.bakeryName === "Sample Home Bakery" || parsed.settings.appName === "Sample Home Bakery")) {
+        parsed.settings.logo = "sample-bakery-logo.svg";
+      }
+      parsed.invoices = parsed.invoices || [];
+      parsed.orders = (parsed.orders || []).map((o) => ({ customerPhone: "", customerEmail: "", ...o }));
+      parsed.ui = { ...base.ui, ...(parsed.ui || {}) };
+      return parsed;
+    }
+    function appTitle() {
+      return state.settings.appName || state.settings.bakeryName || "Bakery Profit";
+    }
+    function applyBrand() {
+      const title = appTitle();
+      document.title = title;
+      $("brandName").textContent = title;
+      const logo = $("brandLogo");
+      if (state.settings.logo) {
+        logo.src = state.settings.logo;
+        logo.alt = title;
+        logo.classList.remove("hidden");
+      } else {
+        logo.removeAttribute("src");
+        logo.classList.add("hidden");
+      }
+    }
+    function contactLines() {
+      const s = state.settings;
+      return [s.ownerName, s.phone, s.email, s.address, s.website, s.instagram, s.facebook].filter(Boolean);
+    }
+    function gramsForName(name) {
+      const key = String(name || "").trim().toLowerCase();
+      return CUP_GRAMS[key] || CUP_GRAMS.default;
+    }
+
+    function ingredientById(id) { return state.ingredients.find((i) => i.id === id); }
+    function recipeById(id) { return state.recipes.find((r) => r.id === id); }
+
+    function unitKind(unit) {
+      if (WEIGHT[unit]) return "weight";
+      if (VOLUME[unit]) return "volume";
+      if (COUNT[unit]) return "count";
+      return "other";
+    }
+
+    function toBase(qty, unit, ingredient) {
+      const packKind = unitKind(ingredient.packUnit);
+      const useKind = unitKind(unit);
+      if (useKind === "weight") {
+        if (packKind === "volume") {
+          const cups = (qty * WEIGHT[unit]) / (ingredient.gramsPerCup || CUP_GRAMS.default);
+          return { kind: "ml", value: cups * VOLUME.cup };
+        }
+        return { kind: "g", value: qty * WEIGHT[unit] };
+      }
+      if (useKind === "count") return { kind: "each", value: qty * COUNT[unit] };
+      if (useKind === "volume") {
+        if (packKind === "weight") {
+          const cups = (qty * VOLUME[unit]) / VOLUME.cup;
+          return { kind: "g", value: cups * (ingredient.gramsPerCup || CUP_GRAMS.default) };
+        }
+        return { kind: "ml", value: qty * VOLUME[unit] };
+      }
+      return { kind: "each", value: qty };
+    }
+
+    function packBase(ingredient) {
+      return toBase(ingredient.packQty, ingredient.packUnit, ingredient);
+    }
+
+    function lineCost(item, scale) {
+      const ing = ingredientById(item.ingredientId);
+      if (!ing) return { cost: 0, label: "Missing ingredient", used: "" };
+      const used = toBase(num(item.qty) * scale, item.unit, ing);
+      const pack = packBase(ing);
+      if (!pack.value) return { cost: 0, label: ing.name, used: item.qty + " " + item.unit };
+      const cost = (used.value / pack.value) * num(ing.packPrice);
+      return { cost, label: ing.name, used: item.qty * scale + " " + item.unit, base: used };
+    }
+
+    function priceRecipe(recipe, qty, deliveryCost) {
+      const batches = num(qty) || 1;
+      const lines = (recipe.items || []).map((item) => lineCost(item, batches));
+      const ingredients = lines.reduce((s, l) => s + l.cost, 0);
+      const waste = ingredients * (num(state.settings.wastePercent) / 100);
+      const laborHours = num(recipe.laborHours) * batches;
+      const labor = laborHours * num(state.settings.hourlyRate);
+      const overhead = laborHours * num(state.settings.overheadPerHour);
+      const packaging = num(recipe.packagingCost) * batches;
+      const delivery = num(deliveryCost);
+      const trueCost = ingredients + waste + labor + overhead + packaging + delivery;
+      const margin = Math.min(0.9, Math.max(0, num(state.settings.targetMargin) / 100));
+      const fee = Math.min(0.3, Math.max(0, num(state.settings.feePercent) / 100));
+      const suggested = trueCost / Math.max(0.05, 1 - margin - fee);
+      const servings = Math.max(1, num(recipe.servings) * batches);
+      return { lines, ingredients, waste, labor, laborHours, overhead, packaging, delivery, trueCost, suggested, servings, batches };
+    }
+
+    function profitAt(price, cost) {
+      const fee = num(price) * (num(state.settings.feePercent) / 100);
+      const profit = num(price) - cost - fee;
+      const margin = num(price) ? (profit / num(price)) * 100 : 0;
+      return { fee, profit, margin };
+    }
+
+    function setView(view) {
+      state.ui.view = view;
+      save();
+      render();
+    }
+
+    function renderNav() {
+      const html = NAV.map(([id, label]) => `<button data-view="${id}" class="${state.ui.view === id ? "active" : ""}">${label}</button>`).join("");
+      $("sideNav").innerHTML = html;
+      $("mobileNav").innerHTML = NAV.map(([id, label]) => `<button data-view="${id}" class="${state.ui.view === id ? "active" : ""}">${label}</button>`).join("");
+      document.querySelectorAll("[data-view]").forEach((btn) => btn.onclick = () => setView(btn.dataset.view));
+    }
+
+    function showOnly(view) {
+      ["home","price","pantry","recipes","orders","shop","invoices","settings"].forEach((id) => {
+        $("view-" + id).classList.toggle("hidden", id !== view);
+      });
+    }
+
+    function renderHome() {
+      const recipeCount = state.recipes.length;
+      const openOrders = state.orders.filter((o) => o.status !== "done");
+      const dueSoon = openOrders.filter((o) => o.dueDate && o.dueDate <= nextDate(7));
+      const unpaid = openOrders.reduce((s, o) => s + Math.max(0, num(o.price) - num(o.deposit)), 0);
+      const monthSales = state.orders.filter((o) => o.status === "done").reduce((s, o) => s + num(o.price), 0);
+      $("view-home").innerHTML = `
+        <div class="top">
+          <div>
+            <h2>Hello, ${esc(state.settings.bakeryName || "baker")}</h2>
+            <p>Start with what you paid for ingredients. The app turns that into a fair price, a customer quote, and a simple order list.</p>
+          </div>
+          <div class="row">
+            <button class="btn" id="goPrice">Price a bake</button>
+            <button class="btn secondary" id="loadSample">Load sample bakery</button>
+          </div>
+        </div>
+        <div class="steps">
+          <div class="step"><b>1. Add your pantry</b><span class="muted">Enter the pack you buy, like a 5 lb bag of flour and the price on the receipt.</span></div>
+          <div class="step"><b>2. Cost a recipe</b><span class="muted">Use cups or grams. The app converts units and adds your time, box, and bills.</span></div>
+          <div class="step"><b>3. Quote and track</b><span class="muted">Print a customer quote with no costs showing, then save the order and deposit.</span></div>
+        </div>
+        <div class="grid four" style="margin-top:16px">
+          <div class="card"><div class="stat">${recipeCount}<small>Saved recipes</small></div></div>
+          <div class="card"><div class="stat">${openOrders.length}<small>Open orders</small></div></div>
+          <div class="card"><div class="stat">${dueSoon.length}<small>Due in 7 days</small></div></div>
+          <div class="card"><div class="stat">${money(unpaid)}<small>Still to collect</small></div></div>
+        </div>
+        <div class="grid two" style="margin-top:16px">
+          <div class="card">
+            <h3>Coming up</h3>
+            ${dueSoon.length ? `<table><thead><tr><th>Customer</th><th>Due</th><th>Balance</th></tr></thead><tbody>
+              ${dueSoon.map((o) => `<tr><td>${esc(o.customer)}</td><td>${esc(o.dueDate)}</td><td>${money(Math.max(0, num(o.price)-num(o.deposit)))}</td></tr>`).join("")}
+            </tbody></table>` : `<div class="empty">No orders due this week.</div>`}
+          </div>
+          <div class="card">
+            <h3>This month</h3>
+            <p class="muted">Paid or finished orders: <b>${money(monthSales)}</b></p>
+            ${state.settings.cottageCap ? `<p>Cottage food cap used: <b>${money(monthSales)}</b> of ${money(state.settings.cottageCap)}</p>` : `<p class="muted">Add a cottage-food sales cap in Settings if your area has one.</p>`}
+            <p class="muted">Need help? Open Price a bake, choose a recipe, and read the big number. That is the price that covers cost and your target profit.</p>
+          </div>
+        </div>
+      `;
+      $("goPrice").onclick = () => setView("price");
+      $("loadSample").onclick = () => { state = sampleState(); save(); render(); };
+    }
+
+    function recipeOptions(selected) {
+      return state.recipes.map((r) => `<option value="${r.id}" ${r.id === selected ? "selected" : ""}>${esc(r.name)}</option>`).join("");
+    }
+
+    function renderPrice() {
+      if (!state.recipes.length) {
+        $("view-price").innerHTML = `<div class="card empty">Add a recipe first, or load the sample bakery from Home.</div>`;
+        return;
+      }
+      if (!recipeById(state.ui.priceRecipeId)) state.ui.priceRecipeId = state.recipes[0].id;
+      const recipe = recipeById(state.ui.priceRecipeId);
+      const qty = num(state.ui.priceQty) || 1;
+      const delivery = num(state.ui.deliveryCost);
+      const calc = priceRecipe(recipe, qty, delivery);
+      const current = state.ui.currentPrice === "" ? calc.suggested : num(state.ui.currentPrice);
+      const result = profitAt(current, calc.trueCost);
+      const perServing = current / calc.servings;
+      const breakEven = result.profit > 0 ? Math.ceil(num(state.settings.monthlyBills) / result.profit) : 0;
+      let notice = `<div class="notice good">This price covers your costs and your target profit.</div>`;
+      if (result.profit < 0) notice = `<div class="notice bad">This price loses money. Raise it to at least ${money(calc.suggested)}.</div>`;
+      else if (current + 0.009 < calc.suggested) notice = `<div class="notice">You are charging less than the suggested price. Suggested: ${money(calc.suggested)}.</div>`;
+
+      $("view-price").innerHTML = `
+        <div class="top">
+          <div>
+            <h2>Price a bake</h2>
+            <p>Choose a recipe, change the batch size if needed, and read the suggested price. Then print a quote for the customer.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <div class="fields">
+              <div><label>Recipe</label><select id="priceRecipe">${recipeOptions(recipe.id)}</select></div>
+              <div><label>How many batches?</label><input id="priceQty" type="number" min="0.25" step="0.25" value="${qty}" /></div>
+              <div><label>Price you want to charge</label><input id="currentPrice" type="number" min="0" step="0.01" value="${current.toFixed(2)}" /></div>
+              <div><label>Servings in this order</label><input value="${calc.servings}" disabled /></div>
+              <div><label>Delivery cost, if any</label><input id="deliveryCost" type="number" min="0" step="0.01" value="${delivery}" /></div>
+            </div>
+            <h3 style="margin-top:18px">Where the cost comes from</h3>
+            <table>
+              <thead><tr><th>Ingredient</th><th>Used</th><th>Cost</th></tr></thead>
+              <tbody>
+                ${calc.lines.map((l) => `<tr><td>${esc(l.label)}</td><td>${esc(l.used)}</td><td>${money(l.cost)}</td></tr>`).join("")}
+              </tbody>
+            </table>
+            <div class="row" style="margin-top:14px">
+              <button class="btn" id="printQuote">Create customer quote</button>
+              <button class="btn secondary" id="saveAsOrder">Save as order</button>
+            </div>
+          </div>
+          <div>
+            <div class="result">
+              <div class="muted" style="color:#e8d3c2">Suggested price</div>
+              <div class="big">${money(calc.suggested)}</div>
+              <div class="break">
+                <div><span>Ingredients</span><b>${money(calc.ingredients)}</b></div>
+                <div><span>Waste / re-bakes</span><b>${money(calc.waste)}</b></div>
+                <div><span>Your time</span><b>${money(calc.labor)}</b></div>
+                <div><span>Oven and bills</span><b>${money(calc.overhead)}</b></div>
+                <div><span>Packaging</span><b>${money(calc.packaging)}</b></div>
+                <div><span>Delivery</span><b>${money(calc.delivery)}</b></div>
+                <div><span>True cost</span><b>${money(calc.trueCost)}</b></div>
+                <div><span>Card fees at your price</span><b>${money(result.fee)}</b></div>
+                <div><span>Profit at your price</span><b>${money(result.profit)}</b></div>
+                <div><span>Profit margin</span><b>${result.margin.toFixed(1)}%</b></div>
+                <div><span>Price per serving</span><b>${money(perServing)}</b></div>
+              </div>
+            </div>
+            ${notice}
+            <div class="card" style="margin-top:16px">
+              <h3>Simple check</h3>
+              <p class="muted">Hourly pay at this price: <b>${money(calc.laborHours ? result.profit / calc.laborHours : 0)}</b> after costs and fees.</p>
+              <p class="muted">${breakEven ? `Sell about <b>${breakEven}</b> of these orders to cover monthly bills of ${money(state.settings.monthlyBills)}.` : "Raise the price before using this for a monthly goal."}</p>
+            </div>
+          </div>
+        </div>
+      `;
+      $("priceRecipe").onchange = (e) => { state.ui.priceRecipeId = e.target.value; state.ui.currentPrice = ""; save(); renderPrice(); };
+      $("priceQty").onchange = (e) => { state.ui.priceQty = e.target.value; save(); renderPrice(); };
+      $("currentPrice").onchange = (e) => { state.ui.currentPrice = e.target.value; save(); renderPrice(); };
+      $("deliveryCost").onchange = (e) => { state.ui.deliveryCost = e.target.value; state.ui.currentPrice = ""; save(); renderPrice(); };
+      $("printQuote").onclick = () => printQuote(recipe, qty, current, calc);
+      $("saveAsOrder").onclick = () => {
+        if (demoBlocked("orders")) return;
+        state.orders.unshift({
+          id: uid(), customer: "", customerPhone: "", customerEmail: "", recipeId: recipe.id, qty, dueDate: nextDate(7),
+          price: Number(current.toFixed(2)), deposit: Number((current * num(state.settings.depositPercent) / 100).toFixed(2)),
+          status: "quoted", notes: recipe.name, allergy: ""
+        });
+        save();
+        setView("orders");
+      };
+    }
+
+    function nextInvoiceNumber() {
+      const n = num(state.settings.nextInvoiceNumber) || 1001;
+      state.settings.nextInvoiceNumber = n + 1;
+      return "INV-" + n;
+    }
+
+    function makeDocument(fields) {
+      const doc = {
+        id: uid(),
+        number: nextInvoiceNumber(),
+        createdAt: new Date().toISOString().slice(0, 10),
+        type: fields.type || "invoice",
+        orderId: fields.orderId || "",
+        customer: fields.customer || "",
+        customerPhone: fields.customerPhone || "",
+        customerEmail: fields.customerEmail || "",
+        recipeName: fields.recipeName || "",
+        qty: num(fields.qty) || 1,
+        servings: num(fields.servings) || 1,
+        dueDate: fields.dueDate || "",
+        price: num(fields.price),
+        deposit: num(fields.deposit),
+        delivery: num(fields.delivery),
+        notes: fields.notes || "",
+        allergy: fields.allergy || ""
+      };
+      state.invoices.unshift(doc);
+      save();
+      return doc;
+    }
+
+    function documentFromOrder(order, type) {
+      const recipe = recipeById(order.recipeId);
+      return makeDocument({
+        type: type || (order.status === "quoted" ? "quote" : "invoice"),
+        orderId: order.id,
+        customer: order.customer,
+        customerPhone: order.customerPhone,
+        customerEmail: order.customerEmail,
+        recipeName: recipe?.name || "Bake",
+        qty: order.qty,
+        servings: (recipe?.servings || 1) * (num(order.qty) || 1),
+        dueDate: order.dueDate,
+        price: order.price,
+        deposit: order.deposit,
+        notes: order.notes,
+        allergy: order.allergy
+      });
+    }
+
+    function printBanner(kind, meta) {
+      const s = state.settings;
+      return `
+        <div class="print-banner">
+          <div class="print-brand">
+            ${s.logo ? `<img src="${s.logo}" alt="${esc(s.bakeryName || appTitle())}" />` : ""}
+            <div>
+              <h1>${esc(s.bakeryName || appTitle())}</h1>
+              <p>${contactLines().map((line) => esc(line)).join(" · ")}</p>
+            </div>
+          </div>
+          <div class="print-badge">
+            <b>${esc(kind)}</b>
+            <div>${meta}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function invoiceHtml(doc) {
+      const s = state.settings;
+      const balance = Math.max(0, num(doc.price) - num(doc.deposit));
+      const title = doc.type === "quote" ? "QUOTE" : "INVOICE";
+      return `
+        <div class="invoice">
+          ${printBanner(title, `${esc(doc.number)}<br>${esc(doc.createdAt)}`)}
+          <div class="print-body">
+            <div class="print-cols">
+              <div class="print-box">
+                <span>Prepared for</span>
+                <b>${esc(doc.customer || "Customer")}</b>
+                <div class="muted">${doc.customerPhone ? esc(doc.customerPhone) + "<br>" : ""}${doc.customerEmail ? esc(doc.customerEmail) : ""}</div>
+              </div>
+              <div class="print-box">
+                <span>Order details</span>
+                <b>${esc(doc.recipeName)}</b>
+                <div class="muted">${esc(doc.qty)} batch${doc.qty == 1 ? "" : "es"} · ${esc(doc.servings)} servings${doc.dueDate ? "<br>Due " + esc(doc.dueDate) : ""}</div>
+              </div>
+            </div>
+            <table>
+              <thead><tr><th>Item</th><th>Qty</th><th>Amount</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>${esc(doc.recipeName)}<div class="muted">${esc(doc.servings)} servings${doc.notes ? " · " + esc(doc.notes) : ""}</div></td>
+                  <td>${esc(doc.qty)} batch${doc.qty == 1 ? "" : "es"}</td>
+                  <td>${money(doc.price)}</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="pay-row">
+              <div class="pay-card"><span>Total</span><b>${money(doc.price)}</b></div>
+              <div class="pay-card"><span>Deposit to book</span><b>${money(doc.deposit)}</b></div>
+              <div class="pay-card due"><span>Balance due</span><b>${money(balance)}</b></div>
+            </div>
+            ${doc.delivery ? `<p class="muted">Delivery included: ${money(doc.delivery)}</p>` : ""}
+            ${doc.allergy ? `<p class="muted">Allergy notes: ${esc(doc.allergy)}</p>` : ""}
+            <div class="print-foot">
+              Thank you for ordering from ${esc(s.bakeryName || appTitle())}.
+              ${s.phone || s.email ? `<br>Questions? ${esc([s.phone, s.email].filter(Boolean).join(" · "))}` : ""}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function invoiceText(doc) {
+      const s = state.settings;
+      const balance = Math.max(0, num(doc.price) - num(doc.deposit));
+      const title = doc.type === "quote" ? "Quote" : "Invoice";
+      return [
+        `${s.bakeryName || appTitle()} ${title} ${doc.number}`,
+        contactLines().join(" · "),
+        `Customer: ${doc.customer || "Customer"}`,
+        doc.customerPhone ? `Phone: ${doc.customerPhone}` : "",
+        `Item: ${doc.recipeName} x ${doc.qty}`,
+        doc.dueDate ? `Due: ${doc.dueDate}` : "",
+        `Total: ${money(doc.price)}`,
+        `Deposit: ${money(doc.deposit)}`,
+        `Balance due: ${money(balance)}`,
+        doc.notes ? `Notes: ${doc.notes}` : "",
+        `Thank you for ordering from ${s.bakeryName || appTitle()}.`
+      ].filter(Boolean).join("\n");
+    }
+
+    function downloadInvoice(doc) {
+      const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>${esc(doc.number)}</title>
+        <style>
+          body{font-family:Segoe UI,sans-serif;margin:0;background:#f4efe8;color:#2a211b}
+          .invoice{max-width:760px;margin:24px auto;background:#fffdf9;border:1px solid #e4d3c2;border-radius:18px;overflow:hidden}
+          .print-banner{display:flex;justify-content:space-between;gap:18px;align-items:center;padding:22px 24px;background:#2c221c;color:#fff8f1}
+          .print-brand{display:flex;gap:14px;align-items:center}
+          .print-brand img{width:68px;height:68px;object-fit:contain;background:#fff;border-radius:14px;padding:4px}
+          .print-brand h1{margin:0 0 4px;font-size:26px}
+          .print-brand p,.print-badge div{margin:0;color:#e8d3c2;font-size:13px;line-height:1.45}
+          .print-badge{text-align:right}
+          .print-badge b{display:inline-block;padding:6px 10px;border-radius:999px;background:#b85c38;color:#fff;font-size:12px;letter-spacing:.08em}
+          .print-body{padding:22px 24px 24px}
+          .print-cols,.pay-row{display:grid;gap:10px}
+          .print-cols{grid-template-columns:1fr 1fr;margin-bottom:18px}
+          .pay-row{grid-template-columns:repeat(3,1fr);margin-top:18px}
+          .print-box,.pay-card{background:#f7efe6;border-radius:14px;padding:14px}
+          .print-box span,.pay-card span{display:block;color:#6f6258;font-size:12px;margin-bottom:6px}
+          .pay-card b{font-size:20px}
+          .pay-card.due{background:#2c221c;color:#fff8f1}
+          .pay-card.due span{color:#e8d3c2}
+          table{width:100%;border-collapse:collapse}
+          th,td{text-align:left;padding:10px 8px;border-bottom:1px solid #e6d9cc}
+          th{background:#f3e6d8;font-size:12px;color:#6f6258}
+          td:last-child,th:last-child{text-align:right}
+          .muted{color:#6f6258}
+          .print-foot{margin-top:18px;padding-top:14px;border-top:1px solid #e6d9cc;color:#6f6258}
+        </style></head><body>${invoiceHtml(doc)}</body></html>`;
+      const blob = new Blob([html], { type: "text/html" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${doc.number}-${(doc.customer || "customer").replace(/\s+/g, "-")}.html`;
+      a.click();
+    }
+
+    function shareWhatsApp(doc) {
+      const digits = String(doc.customerPhone || state.settings.whatsapp || "").replace(/\D/g, "");
+      const text = encodeURIComponent(invoiceText(doc));
+      const url = digits ? `https://wa.me/${digits}?text=${text}` : `https://wa.me/?text=${text}`;
+      window.open(url, "_blank");
+    }
+
+    async function shareFacebook(doc) {
+      const text = invoiceText(doc);
+      const file = new File([invoiceHtml(doc)], `${doc.number}.html`, { type: "text/html" });
+      try {
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({ title: `${doc.number} ${doc.type}`, text, files: [file] });
+          return;
+        }
+        if (navigator.share) {
+          await navigator.share({ title: `${doc.number} ${doc.type}`, text });
+          return;
+        }
+      } catch {}
+      try { await navigator.clipboard.writeText(text); } catch {}
+      window.open("https://www.facebook.com/", "_blank");
+      alert("Invoice text copied. Paste it into Facebook, or download the invoice and attach the file.");
+    }
+
+    function openDocument(doc) {
+      state.ui.openDocId = doc.id;
+      $("docPreview").innerHTML = invoiceHtml(doc);
+      $("printSheet").innerHTML = invoiceHtml(doc);
+      $("docOverlay").classList.remove("hidden");
+      $("docPrint").onclick = () => window.print();
+      $("docDownload").onclick = () => downloadInvoice(doc);
+      $("docWhatsApp").onclick = () => shareWhatsApp(doc);
+      $("docFacebook").onclick = () => shareFacebook(doc);
+      $("docCopy").onclick = async () => {
+        try { await navigator.clipboard.writeText(invoiceText(doc)); alert("Invoice text copied."); }
+        catch { alert("Copy failed. Use Download instead."); }
+      };
+      $("docClose").onclick = () => $("docOverlay").classList.add("hidden");
+    }
+
+    function printQuote(recipe, qty, price, calc) {
+      const deposit = price * num(state.settings.depositPercent) / 100;
+      const doc = makeDocument({
+        type: "quote",
+        recipeName: recipe.name,
+        qty,
+        servings: calc.servings,
+        price,
+        deposit,
+        delivery: calc.delivery,
+        notes: recipe.name
+      });
+      openDocument(doc);
+    }
+
+    function renderPantry() {
+      const editing = state.ingredients.find((i) => i.id === state.ui.editingIngredientId);
+      $("view-pantry").innerHTML = `
+        <div class="top">
+          <div>
+            <h2>Pantry</h2>
+            <p>Add each ingredient once. When butter goes up, change it here and every recipe updates.</p>
+          </div>
+        </div>
+        <div class="grid two">
+          <div class="card">
+            <h3>${editing ? "Edit ingredient" : "Add ingredient"}</h3>
+            <div class="fields">
+              <div><label>Name</label><input id="ingName" value="${esc(editing?.name || "")}" placeholder="Flour" /></div>
+              <div><label>Pack price</label><input id="ingPrice" type="number" step="0.01" value="${editing?.packPrice ?? ""}" placeholder="4.50" /></div>
+              <div><label>Pack size</label><input id="ingQty" type="number" step="0.01" value="${editing?.packQty ?? ""}" placeholder="5" /></div>
+              <div><label>Pack unit</label><select id="ingUnit">${UNITS.map((u) => `<option ${(editing?.packUnit || "lb") === u ? "selected" : ""}>${u}</option>`).join("")}</select></div>
+              <div><label>Grams in 1 cup</label><input id="ingCup" type="number" step="1" value="${editing?.gramsPerCup ?? 140}" /></div>
+            </div>
+            <p class="muted">Grams per cup is only used when a recipe uses cups and you bought the item by weight.</p>
+            <div class="row">
+              <button class="btn" id="saveIng">${editing ? "Save changes" : "Add to pantry"}</button>
+              ${editing ? `<button class="btn secondary" id="cancelIng">Cancel</button>` : ""}
+            </div>
+          </div>
+          <div class="card">
+            <h3>Your ingredients</h3>
+            ${state.ingredients.length ? `<table><thead><tr><th>Item</th><th>Pack</th><th></th></tr></thead><tbody>
+              ${state.ingredients.map((i) => `<tr>
+                <td>${esc(i.name)}<div class="muted">${money(i.packPrice)}</div></td>
+                <td>${i.packQty} ${esc(i.packUnit)}</td>
+                <td class="row"><button class="btn secondary" data-edit-ing="${i.id}">Edit</button><button class="btn danger" data-del-ing="${i.id}">Delete</button></td>
+              </tr>`).join("")}
+            </tbody></table>` : `<div class="empty">No ingredients yet.</div>`}
+          </div>
+        </div>
+      `;
+      $("ingName").onblur = () => {
+        if (!editing && (!$("ingCup").value || $("ingCup").value === "140")) $("ingCup").value = gramsForName($("ingName").value);
+      };
+      $("saveIng").onclick = () => {
+        const name = $("ingName").value.trim() || "Ingredient";
+        const item = {
+          id: editing?.id || uid(),
+          name,
+          packPrice: num($("ingPrice").value),
+          packQty: num($("ingQty").value) || 1,
+          packUnit: $("ingUnit").value,
+          gramsPerCup: num($("ingCup").value) || gramsForName(name)
+        };
+        if (editing) state.ingredients = state.ingredients.map((i) => i.id === editing.id ? item : i);
+        else {
+          if (demoBlocked("ingredients")) return;
+          state.ingredients.push(item);
+        }
+        state.ui.editingIngredientId = null;
+        save(); renderPantry();
+      };
+      if ($("cancelIng")) $("cancelIng").onclick = () => { state.ui.editingIngredientId = null; renderPantry(); };
+      document.querySelectorAll("[data-edit-ing]").forEach((b) => b.onclick = () => { state.ui.editingIngredientId = b.dataset.editIng; renderPantry(); });
+      document.querySelectorAll("[data-del-ing]").forEach((b) => b.onclick = () => {
+        state.ingredients = state.ingredients.filter((i) => i.id !== b.dataset.delIng);
+        save(); renderPantry();
+      });
+    }
+
+    function blankRecipe() {
+      return { id: uid(), name: "", yieldQty: 12, yieldUnit: "pieces", laborHours: 1, packagingCost: 0, servings: 12, items: [{ ingredientId: state.ingredients[0]?.id || "", qty: 1, unit: "cup" }] };
+    }
+
+    function currentDraft() {
+      if (state.ui.editingRecipeId === "new") return state._draftRecipe || (state._draftRecipe = blankRecipe());
+      if (!state.ui.editingRecipeId) return null;
+      if (!state._draftRecipe || state._draftRecipe.id !== state.ui.editingRecipeId) {
+        const src = recipeById(state.ui.editingRecipeId);
+        state._draftRecipe = src ? JSON.parse(JSON.stringify(src)) : null;
+      }
+      return state._draftRecipe;
+    }
+
+    function renderRecipes() {
+      const draft = currentDraft();
+      const editing = !!draft && state.ui.editingRecipeId !== "new";
+      $("view-recipes").innerHTML = `
+        <div class="top">
+          <div>
+            <h2>Recipes</h2>
+            <p>Build a recipe from pantry items. Use cups, grams, or spoons. The cost updates from today’s ingredient prices.</p>
+          </div>
+          <button class="btn" id="newRecipe">New recipe</button>
+        </div>
+        ${draft ? recipeForm(draft) : ""}
+        <div class="card" style="margin-top:16px">
+          ${state.recipes.length ? `<table><thead><tr><th>Recipe</th><th>Cost / batch</th><th>Suggested price</th><th></th></tr></thead><tbody>
+            ${state.recipes.map((r) => {
+              const calc = priceRecipe(r, 1);
+              return `<tr>
+                <td>${esc(r.name)}<div class="muted">${r.yieldQty} ${esc(r.yieldUnit)}</div></td>
+                <td>${money(calc.trueCost)}</td>
+                <td>${money(calc.suggested)}</td>
+                <td class="row">
+                  <button class="btn secondary" data-price-recipe="${r.id}">Price</button>
+                  <button class="btn secondary" data-edit-recipe="${r.id}">Edit</button>
+                  <button class="btn danger" data-del-recipe="${r.id}">Delete</button>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody></table>` : `<div class="empty">No recipes yet.</div>`}
+        </div>
+      `;
+      $("newRecipe").onclick = () => { state.ui.editingRecipeId = "new"; state._draftRecipe = blankRecipe(); renderRecipes(); };
+      document.querySelectorAll("[data-edit-recipe]").forEach((b) => b.onclick = () => { state.ui.editingRecipeId = b.dataset.editRecipe; state._draftRecipe = null; renderRecipes(); });
+      document.querySelectorAll("[data-price-recipe]").forEach((b) => b.onclick = () => { state.ui.priceRecipeId = b.dataset.priceRecipe; state.ui.currentPrice = ""; setView("price"); });
+      document.querySelectorAll("[data-del-recipe]").forEach((b) => b.onclick = () => {
+        state.recipes = state.recipes.filter((r) => r.id !== b.dataset.delRecipe);
+        save(); renderRecipes();
+      });
+      if (draft) bindRecipeForm(draft, editing);
+    }
+
+    function recipeForm(recipe) {
+      return `<div class="card">
+        <h3>${state.ui.editingRecipeId === "new" ? "New recipe" : "Edit recipe"}</h3>
+        <div class="fields three">
+          <div><label>Recipe name</label><input id="recName" value="${esc(recipe.name)}" placeholder="Vanilla cupcakes" /></div>
+          <div><label>Batch makes</label><input id="recYield" type="number" value="${recipe.yieldQty}" /></div>
+          <div><label>Yield unit</label><input id="recYieldUnit" value="${esc(recipe.yieldUnit)}" /></div>
+          <div><label>Hours of work</label><input id="recHours" type="number" step="0.1" value="${recipe.laborHours}" /></div>
+          <div><label>Packaging cost</label><input id="recPack" type="number" step="0.01" value="${recipe.packagingCost}" /></div>
+          <div><label>Servings</label><input id="recServ" type="number" value="${recipe.servings}" /></div>
+        </div>
+        <h3 style="margin-top:16px">Ingredients in one batch</h3>
+        <div id="recItems">
+          ${recipe.items.map((item, idx) => `
+            <div class="fields three" style="margin-bottom:8px">
+              <select data-item-ing="${idx}">${state.ingredients.map((i) => `<option value="${i.id}" ${i.id === item.ingredientId ? "selected" : ""}>${esc(i.name)}</option>`).join("")}</select>
+              <input data-item-qty="${idx}" type="number" step="0.01" value="${item.qty}" />
+              <select data-item-unit="${idx}">${UNITS.map((u) => `<option ${u === item.unit ? "selected" : ""}>${u}</option>`).join("")}</select>
+            </div>`).join("")}
+        </div>
+        <div class="row">
+          <button class="btn secondary" id="addItem">Add ingredient line</button>
+          <button class="btn" id="saveRecipe">Save recipe</button>
+          <button class="btn ghost" id="cancelRecipe">Cancel</button>
+        </div>
+      </div>`;
+    }
+
+    function collectRecipe(recipe) {
+      recipe.name = $("recName").value.trim() || "Untitled recipe";
+      recipe.yieldQty = num($("recYield").value) || 1;
+      recipe.yieldUnit = $("recYieldUnit").value.trim() || "pieces";
+      recipe.laborHours = num($("recHours").value);
+      recipe.packagingCost = num($("recPack").value);
+      recipe.servings = num($("recServ").value) || recipe.yieldQty;
+      recipe.items = recipe.items.map((item, idx) => ({
+        ingredientId: document.querySelector(`[data-item-ing="${idx}"]`).value,
+        qty: num(document.querySelector(`[data-item-qty="${idx}"]`).value),
+        unit: document.querySelector(`[data-item-unit="${idx}"]`).value
+      }));
+      return recipe;
+    }
+
+    function bindRecipeForm(recipe, isEdit) {
+      $("addItem").onclick = () => {
+        collectRecipe(recipe);
+        recipe.items.push({ ingredientId: state.ingredients[0]?.id || "", qty: 1, unit: "cup" });
+        state._draftRecipe = recipe;
+        renderRecipes();
+      };
+      $("saveRecipe").onclick = () => {
+        const saved = collectRecipe(recipe);
+        if (isEdit) state.recipes = state.recipes.map((r) => r.id === saved.id ? saved : r);
+        else {
+          if (demoBlocked("recipes")) return;
+          state.recipes.push(saved);
+        }
+        state.ui.editingRecipeId = null;
+        state._draftRecipe = null;
+        save(); renderRecipes();
+      };
+      $("cancelRecipe").onclick = () => { state.ui.editingRecipeId = null; state._draftRecipe = null; renderRecipes(); };
+    }
+
+    function renderOrders() {
+      const editing = state.orders.find((o) => o.id === state.ui.editingOrderId);
+      $("view-orders").innerHTML = `
+        <div class="top">
+          <div>
+            <h2>Orders</h2>
+            <p>Keep the customer, due date, deposit, and balance in one list. Quoted orders can become baking orders when the deposit arrives.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>${editing ? "Edit order" : "Add order"}</h3>
+          <div class="fields three">
+            <div><label>Customer</label><input id="ordCustomer" value="${esc(editing?.customer || "")}" /></div>
+            <div><label>Customer phone</label><input id="ordPhone" value="${esc(editing?.customerPhone || "")}" placeholder="For WhatsApp" /></div>
+            <div><label>Customer email</label><input id="ordEmail" value="${esc(editing?.customerEmail || "")}" /></div>
+            <div><label>Recipe</label><select id="ordRecipe">${recipeOptions(editing?.recipeId || state.recipes[0]?.id)}</select></div>
+            <div><label>Batches</label><input id="ordQty" type="number" step="0.25" value="${editing?.qty ?? 1}" /></div>
+            <div><label>Due date</label><input id="ordDate" type="date" value="${esc(editing?.dueDate || nextDate(7))}" /></div>
+            <div><label>Price</label><input id="ordPrice" type="number" step="0.01" value="${editing?.price ?? ""}" /></div>
+            <div><label>Deposit paid</label><input id="ordDeposit" type="number" step="0.01" value="${editing?.deposit ?? ""}" /></div>
+            <div><label>Status</label><select id="ordStatus">${["quoted","booked","baking","ready","done"].map((s) => `<option ${editing?.status === s ? "selected" : ""}>${s}</option>`).join("")}</select></div>
+            <div><label>Allergy notes</label><input id="ordAllergy" value="${esc(editing?.allergy || "")}" /></div>
+            <div><label>Order notes</label><input id="ordNotes" value="${esc(editing?.notes || "")}" /></div>
+          </div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn" id="saveOrder">${editing ? "Save order" : "Add order"}</button>
+            ${editing ? `<button class="btn secondary" id="cancelOrder">Cancel</button>` : ""}
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px">
+          ${state.orders.length ? `<table><thead><tr><th>Customer</th><th>Due</th><th>Money</th><th>Status</th><th></th></tr></thead><tbody>
+            ${state.orders.map((o) => {
+              const recipe = recipeById(o.recipeId);
+              const balance = Math.max(0, num(o.price) - num(o.deposit));
+              return `<tr>
+                <td>${esc(o.customer || "No name")}<div class="muted">${esc(recipe?.name || "Recipe")} · ${esc(o.allergy || "No allergy note")}</div></td>
+                <td>${esc(o.dueDate)}</td>
+                <td>${money(o.price)}<div class="muted">Balance ${money(balance)}</div></td>
+                <td><span class="pill">${esc(o.status)}</span></td>
+                <td class="row">
+                  <button class="btn" data-invoice-order="${o.id}">Invoice</button>
+                  <button class="btn secondary" data-edit-order="${o.id}">Edit</button>
+                  <button class="btn danger" data-del-order="${o.id}">Delete</button>
+                </td>
+              </tr>`;
+            }).join("")}
+          </tbody></table>` : `<div class="empty">No orders yet.</div>`}
+        </div>
+      `;
+      $("saveOrder").onclick = () => {
+        const order = {
+          id: editing?.id || uid(),
+          customer: $("ordCustomer").value.trim(),
+          customerPhone: $("ordPhone").value.trim(),
+          customerEmail: $("ordEmail").value.trim(),
+          recipeId: $("ordRecipe").value,
+          qty: num($("ordQty").value) || 1,
+          dueDate: $("ordDate").value,
+          price: num($("ordPrice").value),
+          deposit: num($("ordDeposit").value),
+          status: $("ordStatus").value,
+          allergy: $("ordAllergy").value.trim(),
+          notes: $("ordNotes").value.trim()
+        };
+        if (editing) state.orders = state.orders.map((o) => o.id === editing.id ? order : o);
+        else {
+          if (demoBlocked("orders")) return;
+          state.orders.unshift(order);
+        }
+        state.ui.editingOrderId = null;
+        save(); renderOrders();
+      };
+      if ($("cancelOrder")) $("cancelOrder").onclick = () => { state.ui.editingOrderId = null; renderOrders(); };
+      document.querySelectorAll("[data-edit-order]").forEach((b) => b.onclick = () => { state.ui.editingOrderId = b.dataset.editOrder; renderOrders(); });
+      document.querySelectorAll("[data-del-order]").forEach((b) => b.onclick = () => {
+        state.orders = state.orders.filter((o) => o.id !== b.dataset.delOrder);
+        save(); renderOrders();
+      });
+      document.querySelectorAll("[data-invoice-order]").forEach((b) => b.onclick = () => {
+        const order = state.orders.find((o) => o.id === b.dataset.invoiceOrder);
+        if (order) openDocument(documentFromOrder(order));
+      });
+    }
+
+    function shoppingList() {
+      const map = {};
+      state.orders.filter((o) => o.status !== "done" && o.status !== "quoted").forEach((order) => {
+        const recipe = recipeById(order.recipeId);
+        if (!recipe) return;
+        recipe.items.forEach((item) => {
+          const ing = ingredientById(item.ingredientId);
+          if (!ing) return;
+          const used = toBase(num(item.qty) * num(order.qty), item.unit, ing);
+          if (!map[ing.id]) map[ing.id] = { name: ing.name, kind: used.kind, qty: 0 };
+          map[ing.id].qty += used.value;
+        });
+      });
+      return Object.values(map).map((row) => {
+        if (row.kind === "g") return { name: row.name, qty: row.qty >= 1000 ? row.qty / 1000 : row.qty, unit: row.qty >= 1000 ? "kg" : "g" };
+        if (row.kind === "ml") return { name: row.name, qty: row.qty >= 1000 ? row.qty / 1000 : row.qty, unit: row.qty >= 1000 ? "l" : "ml" };
+        return { name: row.name, qty: row.qty, unit: "each" };
+      });
+    }
+
+    function renderShop() {
+      const list = shoppingList();
+      $("view-shop").innerHTML = `
+        <div class="top">
+          <div>
+            <h2>Shopping list</h2>
+            <p>This list adds up ingredients from booked, baking, and ready orders. Quoted orders stay off the list until they are booked.</p>
+          </div>
+          <button class="btn secondary" id="printShop">Print list</button>
+        </div>
+        <div class="card">
+          ${list.length ? `<table><thead><tr><th></th><th>Ingredient</th><th>Need</th></tr></thead><tbody>
+            ${list.map((i) => `<tr class="shop-item"><td><span class="tick"></span></td><td>${esc(i.name)}</td><td class="shop-need">${Number(i.qty.toFixed(2))} ${esc(i.unit)}</td></tr>`).join("")}
+          </tbody></table>` : `<div class="empty">No booked orders yet. Change an order status to booked to build this list.</div>`}
+        </div>
+      `;
+      $("printShop").onclick = () => {
+        $("printSheet").innerHTML = shoppingPrintHtml(list);
+        window.print();
+      };
+    }
+
+    function shoppingOrders() {
+      return state.orders.filter((o) => o.status !== "done" && o.status !== "quoted").map((o) => {
+        const recipe = recipeById(o.recipeId);
+        return `${o.customer || "Customer"} · ${recipe?.name || "Bake"} · ${o.dueDate || ""}`;
+      });
+    }
+
+    function shoppingPrintHtml(list) {
+      const orders = shoppingOrders();
+      const today = new Date().toISOString().slice(0, 10);
+      return `
+        <div class="shop-print">
+          ${printBanner("SHOPPING LIST", `${esc(today)}<br>${list.length} item${list.length === 1 ? "" : "s"}`)}
+          <div class="print-body">
+            <div class="print-box" style="margin-bottom:16px">
+              <span>For these orders</span>
+              <b>${orders.length ? orders.map((line) => esc(line)).join("<br>") : "No booked orders yet"}</b>
+            </div>
+            ${list.length ? `<table>
+              <thead><tr><th></th><th>Ingredient</th><th>Need</th></tr></thead>
+              <tbody>
+                ${list.map((i) => `<tr class="shop-item"><td><span class="tick"></span></td><td>${esc(i.name)}</td><td class="shop-need">${Number(i.qty.toFixed(2))} ${esc(i.unit)}</td></tr>`).join("")}
+              </tbody>
+            </table>` : `<p class="muted">No booked orders yet.</p>`}
+            <div class="print-foot">Tick each item as you shop. This list uses booked, baking, and ready orders only.</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInvoices() {
+      $("view-invoices").innerHTML = `
+        <div class="top">
+          <div>
+            <h2>Invoices</h2>
+            <p>Open a saved quote or invoice, then print it, download it, or share it on WhatsApp or Facebook.</p>
+          </div>
+        </div>
+        <div class="card">
+          ${state.invoices.length ? `<table><thead><tr><th>Number</th><th>Customer</th><th>Amount</th><th></th></tr></thead><tbody>
+            ${state.invoices.map((doc) => `<tr>
+              <td>${esc(doc.number)}<div class="muted">${esc(doc.type)} · ${esc(doc.createdAt)}</div></td>
+              <td>${esc(doc.customer || "Customer")}<div class="muted">${esc(doc.recipeName)}</div></td>
+              <td>${money(doc.price)}<div class="muted">Balance ${money(Math.max(0, num(doc.price) - num(doc.deposit)))}</div></td>
+              <td class="row">
+                <button class="btn" data-open-doc="${doc.id}">Open</button>
+                <button class="btn secondary" data-wa-doc="${doc.id}">WhatsApp</button>
+                <button class="btn danger" data-del-doc="${doc.id}">Delete</button>
+              </td>
+            </tr>`).join("")}
+          </tbody></table>` : `<div class="empty">No invoices yet. Create one from an order, or create a quote from Price a bake.</div>`}
+        </div>
+      `;
+      document.querySelectorAll("[data-open-doc]").forEach((b) => b.onclick = () => {
+        const doc = state.invoices.find((d) => d.id === b.dataset.openDoc);
+        if (doc) openDocument(doc);
+      });
+      document.querySelectorAll("[data-wa-doc]").forEach((b) => b.onclick = () => {
+        const doc = state.invoices.find((d) => d.id === b.dataset.waDoc);
+        if (doc) shareWhatsApp(doc);
+      });
+      document.querySelectorAll("[data-del-doc]").forEach((b) => b.onclick = () => {
+        state.invoices = state.invoices.filter((d) => d.id !== b.dataset.delDoc);
+        save(); renderInvoices();
+      });
+    }
+
+    function renderSettings() {
+      const s = state.settings;
+      $("view-settings").innerHTML = `
+        <div class="top">
+          <div>
+            <h2>Settings</h2>
+            <p>Name the app, add your logo and contact details, then set your prices. Quotes and invoices use this information.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Your bakery</h3>
+          <div class="fields three">
+            <div><label>App name</label><input id="setApp" value="${esc(s.appName || "")}" placeholder="Shown in the sidebar" /></div>
+            <div><label>Bakery name on invoices</label><input id="setName" value="${esc(s.bakeryName || "")}" /></div>
+            <div><label>Owner name</label><input id="setOwner" value="${esc(s.ownerName || "")}" /></div>
+            <div><label>Phone</label><input id="setPhone" value="${esc(s.phone || "")}" /></div>
+            <div><label>WhatsApp number</label><input id="setWhats" value="${esc(s.whatsapp || "")}" placeholder="Country code, no spaces" /></div>
+            <div><label>Email</label><input id="setEmail" value="${esc(s.email || "")}" /></div>
+            <div><label>Address</label><input id="setAddress" value="${esc(s.address || "")}" /></div>
+            <div><label>Website</label><input id="setWeb" value="${esc(s.website || "")}" /></div>
+            <div><label>Instagram</label><input id="setInsta" value="${esc(s.instagram || "")}" /></div>
+            <div><label>Facebook page</label><input id="setFace" value="${esc(s.facebook || "")}" /></div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            ${s.logo ? `<img class="logo-preview" src="${s.logo}" alt="Logo" />` : `<div class="logo-preview"></div>`}
+            <label class="btn secondary" style="display:inline-block">Upload logo<input id="setLogo" type="file" accept="image/*" hidden /></label>
+            ${s.logo ? `<button class="btn ghost" id="clearLogo">Remove logo</button>` : ""}
+          </div>
+          <p class="muted">The app name appears in the sidebar. The bakery name, logo, and contact details appear on quotes and invoices.</p>
+        </div>
+        <div class="card" style="margin-top:16px">
+          <h3>Pricing</h3>
+          <div class="fields three">
+            <div><label>Currency</label><select id="setCur">${["USD","CAD","GBP","EUR","AUD"].map((c) => `<option ${s.currency === c ? "selected" : ""}>${c}</option>`).join("")}</select></div>
+            <div><label>Your hourly pay</label><input id="setHour" type="number" step="0.5" value="${s.hourlyRate}" /></div>
+            <div><label>Oven and bills per hour</label><input id="setOver" type="number" step="0.5" value="${s.overheadPerHour}" /></div>
+            <div><label>Target profit margin %</label><input id="setMargin" type="number" value="${s.targetMargin}" /></div>
+            <div><label>Waste / re-bake %</label><input id="setWaste" type="number" value="${s.wastePercent}" /></div>
+            <div><label>Card or platform fee %</label><input id="setFee" type="number" step="0.1" value="${s.feePercent}" /></div>
+            <div><label>Deposit %</label><input id="setDep" type="number" value="${s.depositPercent}" /></div>
+            <div><label>Monthly bills</label><input id="setBills" type="number" value="${s.monthlyBills}" /></div>
+            <div><label>Cottage food sales cap (0 if none)</label><input id="setCap" type="number" value="${s.cottageCap}" /></div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn" id="saveSettings">Save settings</button>
+            <p class="muted">This is a demo. Backup, restore, and Start blank are included in the full app.</p>
+            <a class="btn" href="../index.html#price">Buy the full app, $10</a>
+          </div>
+        </div>
+      `;
+      $("saveSettings").onclick = () => {
+        const bakeryName = $("setName").value.trim() || "My Home Bakery";
+        state.settings = {
+          ...state.settings,
+          appName: $("setApp").value.trim() || bakeryName,
+          bakeryName,
+          ownerName: $("setOwner").value.trim(),
+          phone: $("setPhone").value.trim(),
+          whatsapp: $("setWhats").value.trim(),
+          email: $("setEmail").value.trim(),
+          address: $("setAddress").value.trim(),
+          website: $("setWeb").value.trim(),
+          instagram: $("setInsta").value.trim(),
+          facebook: $("setFace").value.trim(),
+          currency: $("setCur").value,
+          hourlyRate: num($("setHour").value),
+          overheadPerHour: num($("setOver").value),
+          targetMargin: num($("setMargin").value),
+          wastePercent: num($("setWaste").value),
+          feePercent: num($("setFee").value),
+          depositPercent: num($("setDep").value),
+          monthlyBills: num($("setBills").value),
+          cottageCap: num($("setCap").value)
+        };
+        save(); render();
+      };
+      $("setLogo").onchange = (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => resizeLogo(reader.result, (data) => {
+          state.settings.logo = data;
+          save(); renderSettings(); applyBrand();
+        });
+        reader.readAsDataURL(file);
+      };
+      if ($("clearLogo")) $("clearLogo").onclick = () => {
+        state.settings.logo = "";
+        save(); renderSettings(); applyBrand();
+      };
+      // Demo keeps sample data. Backup, restore, and Start blank stay in the paid app.
+    }
+
+    function render() {
+      applyBrand();
+      renderNav();
+      showOnly(state.ui.view || "home");
+      const view = state.ui.view || "home";
+      if (view === "home") renderHome();
+      if (view === "price") renderPrice();
+      if (view === "pantry") renderPantry();
+      if (view === "recipes") renderRecipes();
+      if (view === "orders") renderOrders();
+      if (view === "shop") renderShop();
+      if (view === "invoices") renderInvoices();
+      if (view === "settings") renderSettings();
+    }
+
+    function resizeLogo(dataUrl, done) {
+      const img = new Image();
+      img.onload = () => {
+        const max = 320;
+        const scale = Math.min(1, max / Math.max(img.width, img.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        done(canvas.toDataURL("image/jpeg", 0.82));
+      };
+      img.src = dataUrl;
+    }
+
+    applyBrand();
+    render();
+  </script>
+</body>
+</html>

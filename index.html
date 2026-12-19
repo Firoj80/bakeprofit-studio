@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bakery Profit — Price every bake without guessing</title>
+  <meta name="description" content="Bakery Profit is an offline pricing app for home bakers. Cost recipes, set a fair price, print a customer quote, and track orders. Try the demo, then buy for $10." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap nav">
+      <a class="logo" href="#top"><img src="images/bakeprofit-icon.svg" alt="" /> BakeProfit Studio</a>
+      <nav class="nav-links">
+        <a href="#pain">The problem</a>
+        <a href="#features">What's inside</a>
+        <a href="#price">Price</a>
+        <a class="btn secondary" href="demo/index.html">Try the demo</a>
+        <a class="btn" data-buy href="#buy">Buy Bakery Profit, $10</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div>
+          <div class="eyebrow">For home bakers in the US, Canada, and UK</div>
+          <h1>Stop undercharging for custom cakes.</h1>
+          <p class="lead">Bakery Profit is an offline web app that turns your grocery prices into a fair selling price, a clean customer quote, and a simple order list. No spreadsheet. No subscription.</p>
+          <div class="hero-actions">
+            <a class="btn" data-buy href="#buy">Buy Bakery Profit, $10</a>
+            <a class="btn secondary" href="demo/index.html">Try the demo first</a>
+          </div>
+          <div class="trust">
+            <span>Sold by Hamza Idrishi</span>
+            <span>One-time $10 download</span>
+            <span>Works offline in your browser</span>
+            <span>USD, CAD, and GBP</span>
+          </div>
+        </div>
+        <figure class="shot">
+          <img src="images/app-price.png" alt="Bakery Profit pricing screen showing a suggested cake price and cost breakdown" />
+        </figure>
+      </div>
+    </section>
+
+    <section class="section alt" id="pain">
+      <div class="wrap">
+        <div class="kicker">The bakery owner problem</div>
+        <h2>The cake looks finished. The price is still a guess.</h2>
+        <p class="lead">Home bakers lose money in quiet ways: a cheap quote, unpaid time, a forgotten box, a card fee, a last-minute shop.</p>
+        <div class="pain-grid" style="margin-top:28px">
+          <article class="card">
+            <h3>You copy someone else's price</h3>
+            <p>A $45 cake can feel safe until butter, filling, and three hours of decorating are counted. The order is paid. The profit is gone.</p>
+          </article>
+          <article class="card">
+            <h3>Labor never makes it onto the quote</h3>
+            <p>Mixing, baking, cooling, crumb coating, and messaging the customer all take time. If that time is free, the bakery is paying the customer.</p>
+          </article>
+          <article class="card">
+            <h3>The spreadsheet breaks mid-order</h3>
+            <p>Cups, grams, and pack prices sit in different tabs. One broken formula, and the quote you send no longer matches the cost.</p>
+          </article>
+          <article class="card">
+            <h3>Customers see a messy message</h3>
+            <p>A price typed into WhatsApp looks unfinished. A branded quote with deposit and balance looks like a real bakery.</p>
+          </article>
+          <article class="card">
+            <h3>Deposits and due dates live in notes</h3>
+            <p>One order is quoted, one is baking, one still owes the balance. Without a list, Friday pickup becomes a scramble.</p>
+          </article>
+          <article class="card">
+            <h3>Shopping is done from memory</h3>
+            <p>Two cakes and a cookie order can empty the flour tin. A shopping list from booked orders keeps the bake on schedule.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="solution">
+      <div class="wrap grid-2">
+        <div>
+          <div class="kicker">The solution</div>
+          <h2>Price the bake from your real costs, then send a quote that hides those costs.</h2>
+          <p class="lead">Open Bakery Profit, add what you paid for flour, butter, and boxes, and read the suggested price. The app adds waste, labor, oven costs, packaging, delivery, and card fees, then shows profit at the price you want to charge.</p>
+          <div class="cta-row">
+            <a class="btn" href="demo/index.html">Try a sample bakery</a>
+            <a class="btn secondary" data-buy href="#buy">Buy Bakery Profit, $10</a>
+          </div>
+        </div>
+        <figure class="shot">
+          <img src="images/app-home.png" alt="Bakery Profit home screen with orders due and balances still to collect" />
+        </figure>
+      </div>
+    </section>
+
+    <section class="section alt" id="why-app">
+      <div class="wrap">
+        <div class="kicker">Why a web app</div>
+        <h2>A bakery pricing app is easier to use every week than a spreadsheet.</h2>
+        <p class="lead">Spreadsheets can calculate. A bakery owner still needs guided screens, a customer quote, and an order list that works on a phone between bakes.</p>
+        <div style="overflow:auto; margin-top:24px">
+          <table class="compare">
+            <thead>
+              <tr>
+                <th>Job</th>
+                <th>Typical spreadsheet</th>
+                <th>Bakery Profit web app</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Open and start</td>
+                <td>Needs Excel or Google Sheets, plus working formulas</td>
+                <td>Open one HTML file in Chrome, Edge, Safari, or Firefox</td>
+              </tr>
+              <tr>
+                <td>Ingredient units</td>
+                <td>Often typed by hand or converted in extra columns</td>
+                <td>Converts cups, grams, ounces, pounds, and spoons</td>
+              </tr>
+              <tr>
+                <td>Customer quote</td>
+                <td>Costs can leak onto the same sheet</td>
+                <td>Prints a branded quote with price, deposit, and balance only</td>
+              </tr>
+              <tr>
+                <td>Phone use</td>
+                <td>Tiny cells and frozen headers</td>
+                <td>Large buttons and a mobile menu for kitchen use</td>
+              </tr>
+              <tr>
+                <td>Orders and shopping</td>
+                <td>Usually a separate tab or notebook</td>
+                <td>Tracks deposits and builds a shopping list from booked orders</td>
+              </tr>
+              <tr>
+                <td>Your brand</td>
+                <td>Looks like a worksheet</td>
+                <td>Add your app name, bakery name, logo, and contact details</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="kicker">Every function in the app</div>
+        <h2>One download covers pricing, quotes, orders, and shopping.</h2>
+        <div class="feature-grid" style="margin-top:28px">
+          <article class="card"><h3>Pantry</h3><p>Save each pack you buy, such as a 5 lb bag of flour and the price on the receipt.</p></article>
+          <article class="card"><h3>Recipes</h3><p>Build a bake from pantry items, with batch size, servings, labor hours, and packaging cost.</p></article>
+          <article class="card"><h3>Unit conversion</h3><p>Mix cups, grams, ounces, pounds, milliliters, and spoons. Cups convert to grams for common baking ingredients.</p></article>
+          <article class="card"><h3>Price a bake</h3><p>See ingredient cost, waste, labor, overhead, packaging, delivery, true cost, suggested price, profit, and margin.</p></article>
+          <article class="card"><h3>Undercharge warning</h3><p>If the price loses money or sits below the suggested price, the app says so before you send the quote.</p></article>
+          <article class="card"><h3>Batch scaling</h3><p>Change the number of batches and the cost, servings, and suggested price update together.</p></article>
+          <article class="card"><h3>Customer quotes</h3><p>Create a styled quote with your bakery name, logo, contact details, deposit, and balance due.</p></article>
+          <article class="card"><h3>Invoices</h3><p>Turn an order into an invoice numbered INV-1001 onward. Print, download, or share it.</p></article>
+          <article class="card"><h3>WhatsApp and Facebook</h3><p>Share the invoice text on WhatsApp, copy it for Facebook, or download a file to attach.</p></article>
+          <article class="card"><h3>Orders</h3><p>Keep customer, due date, price, deposit, allergy notes, and status from quoted to done.</p></article>
+          <article class="card"><h3>Shopping list</h3><p>Add ingredients from booked, baking, and ready orders, then print a checklist for the store.</p></article>
+          <article class="card"><h3>Your bakery brand</h3><p>Rename the app, upload a logo, and add phone, email, address, Instagram, and Facebook.</p></article>
+          <article class="card"><h3>Currency and rates</h3><p>Use USD, CAD, GBP, EUR, or AUD. Set hourly pay, oven cost, target margin, waste, fees, and deposit percent.</p></article>
+          <article class="card"><h3>Cottage food cap</h3><p>Add a sales cap if your area has one, and watch finished-order sales against that number.</p></article>
+          <article class="card"><h3>Backup and sample bakery</h3><p>Start with sample recipes, download a backup, restore it later, or clear the sample and start blank.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="preview">
+      <div class="wrap">
+        <div class="kicker">Real screens</div>
+        <h2>See the quote, the order list, and the shopping list.</h2>
+        <div class="preview-grid" style="margin-top:24px">
+          <img src="images/app-quote.png" alt="Customer quote with deposit and balance due" />
+          <img src="images/app-orders.png" alt="Order list with deposits and balances" />
+          <img src="images/app-shop.png" alt="Shopping list built from booked bakery orders" />
+          <img src="images/app-price.png" alt="Suggested price and cost breakdown for a chocolate cake" />
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="fit">
+      <div class="wrap grid-2">
+        <article class="card">
+          <h3>This is for</h3>
+          <ul class="include-list">
+            <li>Home bakers selling cakes, cupcakes, cookies, and custom orders</li>
+            <li>Cottage bakers who want a fair price before they reply to a customer</li>
+            <li>Bakers in the US, Canada, or UK who price in USD, CAD, or GBP</li>
+            <li>Anyone who wants a simple offline app on a laptop or phone browser</li>
+          </ul>
+        </article>
+        <article class="card">
+          <h3>This is not for</h3>
+          <ul class="include-list">
+            <li>Bakeries that need a full point-of-sale system or staff logins</li>
+            <li>People looking for cake recipes</li>
+            <li>Anyone who wants a monthly subscription dashboard</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <section class="section alt" id="price">
+      <div class="wrap price-box">
+        <div>
+          <div class="kicker">What you get</div>
+          <h2>The full Bakery Profit app, ready to open after payment.</h2>
+          <ul class="include-list">
+            <li>Bakery Profit HTML app</li>
+            <li>START-HERE guide</li>
+            <li>Sample bakery so you can try it in the first five minutes</li>
+            <li>Quotes, invoices, orders, shopping list, and branding tools</li>
+            <li>Works offline. Your bakery numbers stay on your computer.</li>
+          </ul>
+          <p class="muted">Sold by Hamza Idrishi on Threads. After payment, Dodo Payments emails the download. You can open the files again later from the Customer Portal on your receipt.</p>
+        </div>
+        <aside class="price-card">
+          <div>One-time launch price</div>
+          <div class="big" data-price>$10</div>
+          <p>No subscription. Instant digital download.</p>
+          <div class="cta-row">
+            <a class="btn" data-buy href="#buy">Buy Bakery Profit, $10</a>
+            <a class="btn secondary" href="demo/index.html">Try the demo</a>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="wrap">
+        <div class="kicker">Questions before you buy</div>
+        <h2>Straight answers for bakery owners.</h2>
+        <div class="faq" style="margin-top:24px">
+          <details open>
+            <summary>Do I need Excel or Google Sheets?</summary>
+            <p>No. Bakery Profit is a web app. Unzip the folder and open index.html in your browser.</p>
+          </details>
+          <details>
+            <summary>Does it work offline?</summary>
+            <p>Yes. After you download the files, the app runs on your computer with no account and no internet.</p>
+          </details>
+          <details>
+            <summary>Can I try it before I pay?</summary>
+            <p>Yes. The demo opens a sample bakery so you can price a cake, make a quote, and look at orders. The full app is the download you keep.</p>
+          </details>
+          <details>
+            <summary>How do I get the files after I pay?</summary>
+            <p>Dodo Payments emails the download. If the email is late, check spam, then open the Customer Portal from your receipt.</p>
+          </details>
+          <details>
+            <summary>Can I put my bakery name and logo on quotes?</summary>
+            <p>Yes. Settings lets you rename the app, upload a logo, and add your phone, email, and social details.</p>
+          </details>
+          <details>
+            <summary>Is anything shipped?</summary>
+            <p>No. This is a digital download only.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="wrap" style="text-align:center">
+        <h2>Price the next cake from your real costs.</h2>
+        <p class="lead" style="margin:0 auto">Try the sample bakery, then buy the full app for <span data-price>$10</span>.</p>
+        <div class="cta-row" style="justify-content:center">
+          <a class="btn" data-buy href="#buy">Buy Bakery Profit, $10</a>
+          <a class="btn secondary" href="demo/index.html">Try the demo</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">Sold by Hamza Idrishi · BakeProfit Studio · Bakery Profit · Digital download for home bakers</div>
+  </footer>
+
+  <div class="mobile-cta">
+    <a class="btn secondary" href="demo/index.html">Try demo</a>
+    <a class="btn" data-buy href="#buy">Buy, $10</a>
+  </div>
+
+  <div class="modal hidden" id="checkoutModal">
+    <div class="modal-card">
+      <h3>Checkout link coming soon</h3>
+      <p>The sales page is ready. The Dodo Payments product link will be added next. You can try the demo now.</p>
+      <div class="cta-row">
+        <a class="btn" href="demo/index.html">Try the demo</a>
+        <button class="btn secondary" id="closeCheckoutModal" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="site.js"></script>
+</body>
+</html>
